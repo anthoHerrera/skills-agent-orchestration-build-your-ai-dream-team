@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Mona Patel",
+      "status": "On track",
+      "recentActivity": "Published the refreshed contributor setup guide.",
+      "priority": "High",
+      "summary": "Make it easier for new contributors to get started and find their first task."
+    },
+    {
+      "name": "Community Events",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "Confirmed speakers for the next community showcase.",
+      "priority": "Medium",
+      "summary": "Plan welcoming events that help contributors connect and share their work."
+    },
+    {
+      "name": "Documentation Refresh",
+      "owner": "Avery Chen",
+      "status": "At risk",
+      "recentActivity": "Core API reference review is waiting on maintainer feedback.",
+      "priority": "High",
+      "summary": "Update essential project documentation and address the highest-impact gaps."
+    },
+    {
+      "name": "Accessibility Improvements",
+      "owner": "Sam Rivera",
+      "status": "In progress",
+      "recentActivity": "Completed keyboard-navigation checks on the main workflows.",
+      "priority": "Medium",
+      "summary": "Improve accessibility across the contributor experience through focused reviews."
+    }
+  ]
+}

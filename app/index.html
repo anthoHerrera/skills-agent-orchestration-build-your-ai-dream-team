@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project owners, status, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+      const projectFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+      function createDetail(label, value) {
+        const wrapper = document.createElement("div");
+        const term = document.createElement("dt");
+        const description = document.createElement("dd");
+        const detailClass = {
+          Owner: "project-owner",
+          Status: "status-badge",
+          "Recent activity": "recent-activity",
+          Priority: "priority-badge"
+        }[label];
+        term.textContent = label;
+        description.textContent = value;
+        if (detailClass) {
+          description.className = detailClass;
+        }
+        if (label === "Status") {
+          description.dataset.status = value.toLowerCase().replace(/\s+/g, "-");
+        } else if (label === "Priority") {
+          description.dataset.priority = value.toLowerCase();
+        }
+        wrapper.append(term, description);
+        return wrapper;
+      }
+
+      function createProjectCard(project) {
+        const article = document.createElement("article");
+        article.className = "project-card";
+
+        const heading = document.createElement("h2");
+        heading.textContent = project.name;
+
+        const summary = document.createElement("p");
+        summary.textContent = project.summary || "A team project in the Project Pulse portfolio.";
+
+        const details = document.createElement("dl");
+        details.append(
+          createDetail("Owner", project.owner),
+          createDetail("Status", project.status),
+          createDetail("Recent activity", project.recentActivity),
+          createDetail("Priority", project.priority)
+        );
+
+        article.append(heading, summary, details);
+        return article;
+      }
+
+      async function loadProjects() {
+        const projectList = document.getElementById("project-list");
+        const errorMessage = document.getElementById("load-error");
+
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`The project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+          if (data.projects.some((project) =>
+            !project || projectFields.some((field) =>
+              typeof project[field] !== "string" || project[field].trim() === ""
+            )
+          )) {
+            throw new Error("One or more projects are missing required details.");
+          }
+          if (data.projects.length === 0) {
+            throw new Error("No projects are available to display.");
+          }
+
+          const cards = data.projects.map(createProjectCard);
+          projectList.replaceChildren(...cards);
+        } catch (error) {
+          errorMessage.textContent = `Unable to load project data. ${error.message}`;
+          errorMessage.hidden = false;
+        } finally {
+          projectList.setAttribute("aria-busy", "false");
+          document.getElementById("loading-message").remove();
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", loadProjects);
+    </script>
+  </head>
+  <body>
+    <header class="dashboard-header">
+      <p class="eyebrow">Team overview</p>
+      <h1>Project Pulse</h1>
+      <p class="intro">A clear snapshot of project progress, ownership, and next steps.</p>
+    </header>
+    <main class="dashboard" aria-labelledby="projects-heading">
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        <p id="load-error" role="alert" hidden></p>
+        <div id="project-list" class="project-list" aria-live="polite" aria-busy="true">
+          <p id="loading-message">Loading projects…</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
